@@ -1,0 +1,22 @@
+create role fraud_analyst if NOT EXISTS;
+create role data_engineer if NOT EXISTS;
+
+grant access on DATABASE fraud to fraud_analyst, data_engineer;
+
+grant MATCH {*} on GRAPH fraud ELEMENTS * to fraud_analyst, data_engineer;
+grant write on graph fraud to data_engineer;
+DENY read {nationalId, phone, email} ON graph fraud NODES Customer to fraud_analyst;
+
+grant role fraud_analyst to mishal;
+GRANT role data_engineer to sherry;
+
+create user mishal set PASSWORD 'analyst-password' change not required;
+create user sherry set password 'engineer-password' change not required;
+grant role fraud_anlalyst to mishal;
+grant role data_engineer to sherry;
+
+show users;
+
+show roles with users;
+
+show role fraud_analyst PRIVILEGES as COMMANDS;

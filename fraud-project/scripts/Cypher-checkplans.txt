@@ -1,0 +1,40 @@
+MATCH (a:Account)
+WITH a, COUNT { (a)-[:TRANSFERRED]->() } AS outDeg
+ORDER BY outDeg DESC
+SKIP 3 LIMIT 3
+RETURN a.accountId, outDeg;
+
+MATCH (a:Account)
+WITH a, COUNT { (a)-[:TRANSFERRED]->() } AS outDeg
+WHERE outDeg >= 3 AND outDeg <= 6
+RETURN a.accountId, outDeg LIMIT 3;
+
+DROP CONSTRAINT acct_id;
+SHOW INDEXES;
+
+CALL db.clearQueryCaches();
+PROFILE
+MATCH (a:Account {accountId:'811C597B0'})-[t1:TRANSFERRED]->(b:Account)-[t2:TRANSFERRED]->(c:Account)-[t3:TRANSFERRED]->(a)
+WHERE a <> b AND b <> c AND c <> a
+RETURN a.accountId AS a, b.accountId AS b, c.accountId AS c, count(*) AS combos
+ORDER BY combos DESC;
+
+CREATE CONSTRAINT acct_id FOR (a:Account) REQUIRE a.accountId IS UNIQUE;
+SHOW INDEXES;     
+CALL db.clearQueryCaches();
+
+CALL db.clearQueryCaches();
+PROFILE
+MATCH (a:Account {accountId:'811C597B0'})-[t1:TRANSFERRED]->(b:Account)-[t2:TRANSFERRED]->(c:Account)-[t3:TRANSFERRED]->(a)
+WHERE a <> b AND b <> c AND c <> a
+RETURN a.accountId AS a, b.accountId AS b, c.accountId AS c, count(*) AS combos
+ORDER BY combos DESC;
+
+MATCH p=(a:Account {accountId:'811C597B0'})-[:TRANSFERRED]->(b:Account)
+        -[:TRANSFERRED]->(c:Account)-[:TRANSFERRED]->(a)
+WHERE a <> b AND b <> c AND c <> a
+RETURN p LIMIT 5;
+
+PROFILE MATCH ()-[t:TRANSFERRED]->() WHERE t.amount > 9000 RETURN count(t);
+CREATE INDEX tx_amount FOR ()-[t:TRANSFERRED]-() ON (t.amount);
+PROFILE MATCH ()-[t:TRANSFERRED]->() WHERE t.amount > 9000 RETURN count(t);
