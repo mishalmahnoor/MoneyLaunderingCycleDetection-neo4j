@@ -1,0 +1,4 @@
+name,description,query,id,parentId,isFolder,isProtected
+Drafts,,,0,,true,true
+Queries,,,1,,true,false
+Cypher Queries,,LOAD CSV WITH HEADERS FROM 'file:///banks.csv' AS row merge (b:Bank {bankId: row.bankId}) SET b.name = row.name;,2,1,false,false

@@ -1,0 +1,11 @@
+CREATE DATABASE fraud IF NOT EXISTS;
+
+CREATE CONSTRAINT bank_id if NOT EXISTS FOR (b:Bank) REQUIRE b.bankId IS UNIQUE;
+
+CREATE CONSTRAINT acct_id if NOT EXISTS FOR (a:Account) REQUIRE a.accountId IS UNIQUE;
+
+create CONSTRAINT cust_id if NOT EXISTS for (c:Customer) REQUIRE c.customerId IS UNIQUE;
+
+CREATE CONSTRAINT dev_id IF NOT EXISTS for (d:Device) require d.deviceId is UNIQUE;
+
+create CONSTRAINT alert_id if NOT EXISTS FOR (x:Alert) REQUIRE x.alertId IS UNIQUE;
