@@ -1,0 +1,94 @@
+format,currency,txCount,flagged,flaggedPct
+ACH,ALL CURRENCIES,14715,1618,10.996
+ACH,Australian Dollar,301,37,12.292
+ACH,Brazil Real,144,19,13.194
+ACH,Canadian Dollar,308,52,16.883
+ACH,Euro,4693,389,8.289
+ACH,Mexican Peso,292,23,7.877
+ACH,Ruble,364,47,12.912
+ACH,Rupee,383,63,16.449
+ACH,Saudi Riyal,323,118,36.533
+ACH,Shekel,337,37,10.979
+ACH,Swiss Franc,493,62,12.576
+ACH,UK Pound,419,52,12.411
+ACH,US Dollar,5598,614,10.968
+ACH,Yen,353,32,9.065
+ACH,Yuan,707,73,10.325
+ALL FORMATS,ALL CURRENCIES,300003,1970,0.657
+Bitcoin,ALL CURRENCIES,7067,25,0.354
+Bitcoin,Bitcoin,7067,25,0.354
+Cash,ALL CURRENCIES,52110,55,0.106
+Cash,Australian Dollar,1420,1,0.07
+Cash,Brazil Real,747,2,0.268
+Cash,Canadian Dollar,1252,3,0.24
+Cash,Euro,12712,14,0.11
+Cash,Mexican Peso,1094,1,0.091
+Cash,Ruble,1652,3,0.182
+Cash,Rupee,2012,2,0.099
+Cash,Saudi Riyal,1065,0,0.0
+Cash,Shekel,1914,2,0.104
+Cash,Swiss Franc,2385,1,0.042
+Cash,UK Pound,1906,1,0.052
+Cash,US Dollar,20088,23,0.114
+Cash,Yen,1666,1,0.06
+Cash,Yuan,2197,1,0.046
+Cheque,ALL CURRENCIES,131247,177,0.135
+Cheque,Australian Dollar,3591,3,0.084
+Cheque,Brazil Real,1723,4,0.232
+Cheque,Canadian Dollar,3262,5,0.153
+Cheque,Euro,33816,55,0.163
+Cheque,Mexican Peso,2832,1,0.035
+Cheque,Ruble,4192,8,0.191
+Cheque,Rupee,4727,4,0.085
+Cheque,Saudi Riyal,2826,1,0.035
+Cheque,Shekel,4548,4,0.088
+Cheque,Swiss Franc,5712,12,0.21
+Cheque,UK Pound,4667,7,0.15
+Cheque,US Dollar,49913,58,0.116
+Cheque,Yen,3935,7,0.178
+Cheque,Yuan,5503,8,0.145
+Credit Card,ALL CURRENCIES,84137,95,0.113
+Credit Card,Australian Dollar,2280,3,0.132
+Credit Card,Brazil Real,1088,2,0.184
+Credit Card,Canadian Dollar,2068,1,0.048
+Credit Card,Euro,21766,24,0.11
+Credit Card,Mexican Peso,1846,2,0.108
+Credit Card,Ruble,2713,1,0.037
+Credit Card,Rupee,3002,6,0.2
+Credit Card,Saudi Riyal,1750,0,0.0
+Credit Card,Shekel,2857,4,0.14
+Credit Card,Swiss Franc,3601,3,0.083
+Credit Card,UK Pound,2974,2,0.067
+Credit Card,US Dollar,32237,40,0.124
+Credit Card,Yen,2556,2,0.078
+Credit Card,Yuan,3399,5,0.147
+Reinvestment,ALL CURRENCIES,7425,0,0.0
+Reinvestment,Australian Dollar,199,0,0.0
+Reinvestment,Brazil Real,101,0,0.0
+Reinvestment,Canadian Dollar,188,0,0.0
+Reinvestment,Euro,2119,0,0.0
+Reinvestment,Mexican Peso,161,0,0.0
+Reinvestment,Ruble,219,0,0.0
+Reinvestment,Rupee,244,0,0.0
+Reinvestment,Saudi Riyal,161,0,0.0
+Reinvestment,Shekel,198,0,0.0
+Reinvestment,Swiss Franc,248,0,0.0
+Reinvestment,UK Pound,203,0,0.0
+Reinvestment,US Dollar,2847,0,0.0
+Reinvestment,Yen,234,0,0.0
+Reinvestment,Yuan,303,0,0.0
+Wire,ALL CURRENCIES,3302,0,0.0
+Wire,Australian Dollar,77,0,0.0
+Wire,Brazil Real,20,0,0.0
+Wire,Canadian Dollar,70,0,0.0
+Wire,Euro,1090,0,0.0
+Wire,Mexican Peso,68,0,0.0
+Wire,Ruble,109,0,0.0
+Wire,Rupee,81,0,0.0
+Wire,Saudi Riyal,104,0,0.0
+Wire,Shekel,111,0,0.0
+Wire,Swiss Franc,85,0,0.0
+Wire,UK Pound,90,0,0.0
+Wire,US Dollar,1166,0,0.0
+Wire,Yen,103,0,0.0
+Wire,Yuan,128,0,0.0

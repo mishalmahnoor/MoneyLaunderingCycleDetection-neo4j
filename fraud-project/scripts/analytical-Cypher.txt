@@ -1,0 +1,61 @@
+MATCH (a:Account)-[t:TRANSFERRED]->(b:Account)
+WITH a, count(t) AS tx, count(DISTINCT b) AS partners
+RETURN percentileCont(tx, 0.5) AS medianTx, percentileCont(tx, 0.95) AS p95Tx,
+       percentileCont(partners, 0.95) AS p95Partners, max(partners) AS maxPartners;
+
+MATCH (b:Bank)<-[:HELD_AT]-(a:Account)-[t:TRANSFERRED]->()
+WITH b, count(t) AS outTx, sum(CASE WHEN t.isLaundering THEN 1 ELSE 0 END) AS flagged
+WHERE outTx >= 500                                  // HAVING, tune: lower until ≥5 banks appear
+RETURN b.name AS bank, outTx, flagged, round(100.0 * flagged / outTx, 2) AS flaggedPct
+ORDER BY flaggedPct DESC LIMIT 10; //group by and having in graph;
+
+CALL {
+  MATCH ()-[t:TRANSFERRED]->()
+  RETURN t.format AS format, t.currency AS currency, count(*) AS txCount,
+         sum(CASE WHEN t.isLaundering THEN 1 ELSE 0 END) AS flagged
+  UNION ALL
+  MATCH ()-[t:TRANSFERRED]->()
+  RETURN t.format AS format, 'ALL CURRENCIES' AS currency, count(*) AS txCount,
+         sum(CASE WHEN t.isLaundering THEN 1 ELSE 0 END) AS flagged
+  UNION ALL
+  MATCH ()-[t:TRANSFERRED]->()
+  RETURN 'ALL FORMATS' AS format, 'ALL CURRENCIES' AS currency, count(*) AS txCount,
+         sum(CASE WHEN t.isLaundering THEN 1 ELSE 0 END) AS flagged
+}
+RETURN format, currency, txCount, flagged, round(100.0 * flagged / txCount, 3) AS flaggedPct
+ORDER BY format, currency;
+
+MATCH (a:Account)-[t:TRANSFERRED]->()
+WITH a, date(t.ts) AS day, count(*) AS n,
+     sum(CASE WHEN t.isLaundering THEN 1 ELSE 0 END) AS flaggedN
+WHERE n >= 10                                       // tune using p95Tx / number of days
+RETURN a.accountId AS account, max(n) AS peakPerDay, count(day) AS busyDays,
+       sum(flaggedN) AS flaggedOnBusyDays
+ORDER BY peakPerDay DESC LIMIT 15;
+
+CALL {
+  MATCH (a:Account)-[t:TRANSFERRED]->(b:Account)
+  WITH a, count(DISTINCT b) AS partners, count(t) AS transfers,
+       sum(CASE WHEN t.isLaundering THEN 1 ELSE 0 END) AS flagged
+  WHERE partners >= 8                               // tune: use p95Partners
+  RETURN 'FAN-OUT (sends to many)' AS pattern, a.accountId AS account, partners, transfers, flagged
+  UNION ALL
+  MATCH (b:Account)<-[t:TRANSFERRED]-(a:Account)
+  WITH b, count(DISTINCT a) AS partners, count(t) AS transfers,
+       sum(CASE WHEN t.isLaundering THEN 1 ELSE 0 END) AS flagged
+  WHERE partners >= 8
+  RETURN 'FAN-IN (receives from many)' AS pattern, b.accountId AS account, partners, transfers, flagged
+}
+RETURN pattern, account, partners, transfers, flagged,
+       round(100.0 * flagged / transfers, 1) AS flaggedPct
+ORDER BY pattern, partners DESC LIMIT 30;
+
+MATCH (a:Account)-[t1:TRANSFERRED {isLaundering:true}]->(b:Account)
+      -[t2:TRANSFERRED {isLaundering:true}]->(c:Account)
+      -[t3:TRANSFERRED {isLaundering:true}]->(a)
+WHERE a.accountId < b.accountId AND a.accountId < c.accountId AND b <> c   // each loop once
+  AND t1.ts <= t2.ts AND t2.ts <= t3.ts                                    // money really goes round
+RETURN a.accountId AS a, b.accountId AS b, c.accountId AS c,
+       count(*) AS timeOrderedRoundTrips, min(t1.ts) AS firstLegStart, max(t3.ts) AS lastLegEnd,
+       round((max(t3.ts).epochSeconds - min(t1.ts).epochSeconds) / 3600.0, 1) AS spanHours
+ORDER BY timeOrderedRoundTrips DESC LIMIT 20;

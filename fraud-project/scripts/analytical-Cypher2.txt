@@ -1,0 +1,37 @@
+MATCH (d:Device)<-[:USES]-(c:Customer)-[:OWNS]->(a:Account)
+WITH d, count(DISTINCT c) AS customers, collect(DISTINCT a) AS accts
+WHERE customers >= 3
+RETURN d.deviceId AS device, customers, size(accts) AS accounts,
+       size([x IN accts WHERE EXISTS { (x)-[:TRANSFERRED {isLaundering:true}]->() }]) AS accountsSendingFlagged
+ORDER BY customers DESC LIMIT 15;
+
+MATCH (a:Account)-[:TRANSFERRED {isLaundering:true}]->()
+WITH DISTINCT a
+OPTIONAL MATCH (x:Alert)-[:FLAGS]->(a)
+WITH a, count(x) AS alertCount
+WITH CASE WHEN alertCount > 0 THEN 'Alerted' ELSE 'NOT alerted (gap)' END AS coverage, count(*) AS accounts
+WITH collect({coverage: coverage, accounts: accounts}) AS rows, sum(accounts) AS total
+UNWIND rows AS r
+RETURN r.coverage AS coverage, r.accounts AS accounts, round(100.0 * r.accounts / total, 1) AS pct;
+
+MATCH ()-[t:TRANSFERRED]->()
+WITH date(t.ts) AS day, count(*) AS txCount,
+     sum(CASE WHEN t.isLaundering THEN 1 ELSE 0 END) AS flagged
+ORDER BY day
+WITH collect({day: day, txCount: txCount, flagged: flagged}) AS rows
+UNWIND range(0, size(rows) - 1) AS i
+RETURN toString(rows[i].day) AS day, rows[i].txCount AS txCount, rows[i].flagged AS flagged,
+       reduce(s = 0, r IN rows[0..i + 1] | s + r.flagged) AS runningFlagged,
+       CASE WHEN i = 0 THEN null ELSE rows[i].flagged - rows[i - 1].flagged END AS changeVsPrevDay
+ORDER BY i;
+
+MATCH (b:Bank)<-[:HELD_AT]-(a:Account)-[t:TRANSFERRED]->()
+WITH b, a, count(t) AS outTx, sum(CASE WHEN t.isLaundering THEN 1 ELSE 0 END) AS flagged
+ORDER BY outTx DESC
+WITH b, collect({account: a.accountId, outTx: outTx, flagged: flagged}) AS rows, sum(outTx) AS bankTotal
+ORDER BY bankTotal DESC LIMIT 5
+UNWIND range(0, 2) AS i
+WITH b, rows, i WHERE i < size(rows)
+RETURN b.name AS bank, i + 1 AS rank, rows[i].account AS account,
+       rows[i].outTx AS outTx, rows[i].flagged AS flagged
+ORDER BY bank, rank;
